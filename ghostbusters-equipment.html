@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghost Busters Equipment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0c0c0c;
+    --surface:  #141414;
+    --card:     #1b1b1b;
+    --border:   #2a2a2a;
+    --red:      #c0392b;
+    --red-glow: #e74c3c;
+    --red-dim:  rgba(192,57,43,0.15);
+    --text:     #f0f0f0;
+    --muted:    #888;
+    --faint:    #444;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 48px 24px 160px;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    max-width: 860px;
+    margin: 0 auto 48px;
+  }
+  .page-header h1 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red-glow);
+    margin-bottom: 8px;
+  }
+  .page-header p {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .page-header span {
+    font-weight: 300;
+    color: var(--muted);
+  }
+
+  /* ── Section ── */
+  .section { max-width: 860px; margin: 0 auto 40px; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-label.ghost { color: var(--red-glow); }
+  .section-label.ghost::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red-glow);
+    box-shadow: 0 0 8px var(--red-glow);
+  }
+  .section-label.optional::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  /* ── Table header ── */
+  .table-head {
+    display: grid;
+    grid-template-columns: 28px 2fr 2.5fr 1fr 80px 90px;
+    gap: 8px;
+    padding: 0 14px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* ── Product row ── */
+  .product-row {
+    display: grid;
+    grid-template-columns: 28px 2fr 2.5fr 1fr 80px 90px;
+    gap: 8px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 14px;
+    margin-bottom: 6px;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
+  }
+  .product-row:hover {
+    border-color: var(--faint);
+    background: #1f1f1f;
+  }
+  .product-row.selected {
+    border-color: var(--red);
+    background: rgba(192,57,43,0.07);
+  }
+
+  /* Checkbox */
+  .cb-wrap { display: flex; align-items: center; justify-content: center; }
+  .cb-wrap input[type="checkbox"] { display: none; }
+  .cb-box {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--faint);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .product-row.selected .cb-box {
+    border-color: var(--red-glow);
+    background: var(--red-glow);
+  }
+  .cb-box svg { display: none; }
+  .product-row.selected .cb-box svg { display: block; }
+
+  /* Category + name */
+  .col-cat {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .col-name {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .col-price {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .price-range { font-size: 11px; font-weight: 400; color: var(--muted); }
+
+  /* Link */
+  .col-link a {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--red-glow);
+    text-decoration: none;
+    background: var(--red-dim);
+    border-radius: 4px;
+    padding: 3px 7px;
+    white-space: nowrap;
+    transition: background 0.15s;
+    display: inline-block;
+  }
+  .col-link a:hover { background: rgba(192,57,43,0.28); }
+  .col-link .ebay {
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+  }
+  .col-link .ebay:hover { background: rgba(255,255,255,0.1); }
+
+  /* Quantity stepper */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    width: fit-content;
+  }
+  .stepper button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    transition: color 0.12s;
+    user-select: none;
+  }
+  .stepper button:hover { color: var(--text); }
+  .stepper .qty {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* ── Total bar ── */
+  .total-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0f0f0f;
+    border-top: 1px solid var(--border);
+    padding: 18px 24px 24px;
+    z-index: 100;
+  }
+  .total-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .total-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .total-sum {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .total-sum .currency { font-size: 18px; font-weight: 400; margin-right: 2px; color: var(--muted); }
+  .divider-bar {
+    width: 1px;
+    height: 40px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .per-person-block { text-align: right; }
+  .per-person-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .per-person-sum {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red-glow);
+    text-shadow: 0 0 20px rgba(231,76,60,0.5);
+    letter-spacing: -0.01em;
+  }
+  .per-person-sub {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--faint);
+    margin-top: 2px;
+  }
+
+  .selected-count {
+    font-size: 11px;
+    color: var(--faint);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 680px) {
+    .table-head { display: none; }
+    .product-row {
+      grid-template-columns: 28px 1fr 60px;
+      grid-template-rows: auto auto;
+    }
+    .col-name { grid-column: 2 / 3; }
+    .col-price { grid-column: 3 / 4; text-align: right; }
+    .col-link { grid-column: 2 / 3; }
+    .stepper { grid-column: 3 / 4; justify-self: end; }
+    .total-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .per-person-block { text-align: left; }
+    .divider-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Equipment Tracker</h1>
+  <p>Ghost Busters <span>— Ausrüstungsliste</span></p>
+</div>
+
+<!-- GHOST BUSTERS SECTION -->
+<div class="section" id="section-ghost">
+  <div class="section-label ghost">Ghost Busters Equipment</div>
+  <div class="table-head">
+    <div></div>
+    <div>Kategorie</div>
+    <div>Produkt</div>
+    <div>Preis</div>
+    <div>Link</div>
+    <div>Menge</div>
+  </div>
+  <!-- rows injected by JS -->
+</div>
+
+<!-- OPTIONAL SECTION -->
+<div class="section" id="section-optional">
+  <div class="section-label optional">Optional</div>
+  <div class="table-head">
+    <div></div>
+    <div>Kategorie</div>
+    <div>Produkt</div>
+    <div>Preis</div>
+    <div>Link</div>
+    <div>Menge</div>
+  </div>
+</div>
+
+<!-- TOTAL BAR -->
+<div class="total-bar">
+  <div class="total-inner">
+    <div>
+      <div class="total-label">Gesamtpreis (ausgewählt)</div>
+      <div class="total-sum"><span class="currency">€</span><span id="total-val">0</span></div>
+      <div class="selected-count" id="selected-count">0 Produkte ausgewählt</div>
+    </div>
+    <div class="divider-bar"></div>
+    <div class="per-person-block">
+      <div class="per-person-label">Pro Person (÷ 3)</div>
+      <div class="per-person-sum">€<span id="per-person-val">0</span></div>
+      <div class="per-person-sub">bei 3 Personen</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ghostItems = [
+  { cat: 'Uniform',             name: 'Ghost Busters Anzug',           price: 20,       priceMax: null, link: 'https://tinyurl.com/ykcjmjz8', linkLabel: 'tinyurl', qty: 3,  emoji: '👻' },
+  { cat: 'Kamera',              name: 'SJCAM SJ4000 GEBRAUCHT',        price: 10,       priceMax: 20,   link: 'https://www.ebay.com',          linkLabel: 'eBay',    qty: 3,  emoji: '📷' },
+  { cat: 'Taschenlampe',        name: 'flitonic LED Taschenlampe',     price: 20,       priceMax: null, link: 'https://tinyurl.com/3e4fxewz', linkLabel: 'tinyurl', qty: 2,  emoji: '🔦' },
+  { cat: 'Kamera Zubehör',      name: 'ORBMART GoPro Accesoires',      price: 4,        priceMax: null, link: 'https://tinyurl.com/wbz53zf',  linkLabel: 'tinyurl', qty: 3,  emoji: '🎥' },
+  { cat: 'Taschenlampenholster',name: 'Tactical Flashlight Pouch',     price: 3,        priceMax: null, link: 'https://tinyurl.com/3d6cwd69', linkLabel: 'tinyurl', qty: 2,  emoji: '🗂️' },
+  { cat: 'Speicherkarten',      name: 'SanDisk Ultra 16GB microSD',    price: 13,       priceMax: null, link: 'https://www.ebay.com',          linkLabel: 'eBay',    qty: 3,  emoji: '💾' },
+  { cat: 'Ladegerät',           name: 'USB Dual SJCAM SJ4000',         price: 10,       priceMax: null, link: 'https://tinyurl.com/yw9nkdft', linkLabel: 'tinyurl', qty: 1,  emoji: '🔌' },
+  { cat: 'Akku',                name: 'Baxxtar PATONA Akku',           price: 15,       priceMax: null, link: 'https://tinyurl.com/4yk48ztz', linkLabel: 'tinyurl', qty: 2,  emoji: '🔋' },
+  { cat: 'MicroSD Reader',      name: 'Vanja SD Kartenleser USB C',    price: 5,        priceMax: null, link: 'https://tinyurl.com/y7ayhm3y', linkLabel: 'tinyurl', qty: 1,  emoji: '💿' },
+  { cat: 'Audiorekorder',       name: 'Zoom H1n GEBRAUCHT',           price: 60,       priceMax: null, link: 'https://www.ebay.com',          linkLabel: 'eBay',    qty: 1,  emoji: '🎙️' },
+  { cat: 'Feldwindschutz',      name: 'Zoom H1n Deadcat',             price: 8,        priceMax: null, link: 'https://tinyurl.com/2s4fk89r', linkLabel: 'tinyurl', qty: 1,  emoji: '🌬️' },
+  { cat: 'Audiospeicherkarte',  name: 'Intenso Premium microSDHC 16GB',price: 5,       priceMax: null, link: 'https://tinyurl.com/4bphbjmd', linkLabel: 'tinyurl', qty: 1,  emoji: '🗃️' },
+];
+
+const optionalItems = [
+  { cat: 'Taktischer Gürtel',   name: 'Tactical Quick Release',        price: 4,        priceMax: null, link: 'https://tinyurl.com/bxs4vm46', linkLabel: 'tinyurl', qty: 1,  emoji: '🪖' },
+  { cat: 'Walkie Talkie Halter',name: 'Tactical Radio Holder',         price: 6,        priceMax: null, link: 'https://tinyurl.com/yc292abr', linkLabel: 'tinyurl', qty: 1,  emoji: '📻' },
+];
+
+// State
+const state = {
+  ghost: ghostItems.map(i => ({ ...i, selected: false, currentQty: i.qty })),
+  optional: optionalItems.map(i => ({ ...i, selected: false, currentQty: i.qty })),
+};
+
+function buildRow(item, index, group) {
+  const isEbay = item.linkLabel === 'eBay';
+  const priceDisplay = item.priceMax
+    ? `<span class="price-range">${item.price}–${item.priceMax}€</span>`
+    : `${item.price}€`;
+
+  const row = document.createElement('div');
+  row.className = 'product-row' + (item.selected ? ' selected' : '');
+  row.dataset.index = index;
+  row.dataset.group = group;
+
+  row.innerHTML = `
+    <div class="cb-wrap">
+      <div class="cb-box">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="col-cat">${item.emoji} ${item.cat}</div>
+    <div class="col-name">${item.name}</div>
+    <div class="col-price">${priceDisplay}</div>
+    <div class="col-link">
+      <a href="${item.link}" target="_blank" class="${isEbay ? 'ebay' : ''}">${isEbay ? 'eBay ↗' : 'Shop ↗'}</a>
+    </div>
+    <div class="stepper">
+      <button class="btn-minus">−</button>
+      <span class="qty">${item.currentQty}</span>
+      <button class="btn-plus">+</button>
+    </div>
+  `;
+
+  // Row click: toggle select, but not when clicking stepper or link
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('.stepper') || e.target.closest('.col-link')) return;
+    toggleSelect(index, group);
+  });
+
+  // Direct stepper listeners — no full re-render needed
+  const qtySpan = row.querySelector('.qty');
+  row.querySelector('.btn-minus').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state[group][index].currentQty > 1) {
+      state[group][index].currentQty--;
+      qtySpan.textContent = state[group][index].currentQty;
+      updateTotal();
+    }
+  });
+  row.querySelector('.btn-plus').addEventListener('click', (e) => {
+    e.stopPropagation();
+    state[group][index].currentQty++;
+    qtySpan.textContent = state[group][index].currentQty;
+    updateTotal();
+  });
+
+  return row;
+}
+
+function renderSection(group) {
+  const sectionId = group === 'ghost' ? 'section-ghost' : 'section-optional';
+  const section = document.getElementById(sectionId);
+  // Remove old rows
+  [...section.querySelectorAll('.product-row')].forEach(r => r.remove());
+
+  const items = state[group];
+  const frag = document.createDocumentFragment();
+  items.forEach((item, i) => frag.appendChild(buildRow(item, i, group)));
+  section.appendChild(frag);
+}
+
+function toggleSelect(index, group) {
+  state[group][index].selected = !state[group][index].selected;
+  // Update only the clicked row, not the whole section (avoids destroying stepper listeners)
+  const sectionId = group === 'ghost' ? 'section-ghost' : 'section-optional';
+  const section = document.getElementById(sectionId);
+  const rows = section.querySelectorAll('.product-row');
+  const row = rows[index];
+  if (row) {
+    row.classList.toggle('selected', state[group][index].selected);
+  }
+  updateTotal();
+}
+
+function updateTotal() {
+  let total = 0;
+  let count = 0;
+  ['ghost', 'optional'].forEach(group => {
+    state[group].forEach(item => {
+      if (item.selected) {
+        const p = item.priceMax ? item.priceMax : item.price;
+        total += p * item.currentQty;
+        count++;
+      }
+    });
+  });
+  document.getElementById('total-val').textContent = total % 1 === 0 ? total : total.toFixed(2);
+  document.getElementById('per-person-val').textContent = (total / 3) % 1 === 0 ? (total / 3) : (total / 3).toFixed(2);
+  document.getElementById('selected-count').textContent = count === 0 ? 'Kein Produkt ausgewählt' : `${count} Produkt${count !== 1 ? 'e' : ''} ausgewählt`;
+}
+
+
+renderSection('ghost');
+renderSection('optional');
+updateTotal();
+</script>
+</body>
+</html>
